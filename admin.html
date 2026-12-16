@@ -1,0 +1,157 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-ikutaEditor'; img-src data: blob:; connect-src 'self' https://api.github.com; frame-src 'self' about:; base-uri 'none'; form-action 'none'">
+<title>ページ編集｜生田の文書室</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f5f3eb;color:#173e36;font:16px/1.7 system-ui,sans-serif}header,nav,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{position:sticky;top:0;z-index:3;background:#163f37;color:white;padding:16px 4%;justify-content:space-between}header b{font-size:19px}main{max-width:1200px;margin:auto;padding:24px 4%}button,select,input,.link{font:inherit;color:inherit;border:1px solid #becdc5;background:white;border-radius:8px;padding:8px 13px;max-width:100%}button,.link{cursor:pointer;color:#194d42;font-weight:600;font-size:15px}button:hover,.link:hover{background:#e6f3e9}.primary{background:#ffd583;color:#352e22;border-color:transparent}.primary:hover{background:#ffc45b}a{color:inherit}h1{font:700 28px serif;margin:0}p{margin:8px 0 18px}small,#status{font-size:14px}#status{padding:10px 0;color:#81451c;min-height:44px}
+.grid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px}aside,article,dialog{background:#fff;border-radius:14px;border:1px solid #d7dfd8;padding:20px}aside button{width:100%;text-align:left;margin-top:6px;border-color:transparent;overflow-wrap:anywhere}aside button.active{background:#e3f0e9;color:#154c39}aside .add{border:1px dashed #508578;text-align:center;margin-top:20px}label{font-weight:600}select{display:block;width:100%;margin:6px 0 18px}.bar{background:#f3f6f3;padding:9px;border:1px solid #d6ded8;border-radius:8px 8px 0 0;gap:5px}.bar button{padding:6px 10px}.bar select{width:auto;margin:0;padding:6px}#editor{font-size:18px;color:#203a33;min-height:270px;padding:24px;border:1px solid #c7d5cf;border-top:0;overflow-wrap:anywhere;white-space:pre-wrap}#editor img{max-width:100%;cursor:pointer}#editor img.selected{outline:3px solid #df9835}#editor a{color:#08745a}#editor em{font-style:normal;background:#ffefb8}input[type=color]{padding:2px;vertical-align:middle;width:40px;height:34px}dialog{width:min(94%,600px);color:inherit}dialog::backdrop{background:#102d28aa}#preview{width:96%;max-width:1500px;height:94dvh;padding:12px}iframe{border:0;width:100%;height:calc(100% - 58px);display:block;margin:10px auto;background:white}details{margin:18px 0}summary{cursor:pointer;font-weight:bold}#photo{padding:10px;background:#fff5df}input[type=password]{width:100%;margin:12px 0}footer{margin-top:18px;font-size:14px}button:disabled{opacity:.5} @media(max-width:750px){.grid{grid-template-columns:100%}aside,article{padding:12px}aside button,aside .add{width:auto;margin:3px;padding:6px}main{padding:15px}#editor{padding:14px}button{padding:8px}}
+</style></head><body>
+<header><b>生田の文書室　／　編集</b><nav><button id="save">下書き保存</button><button id="view">プレビュー</button><button class="primary" id="publish">公開する</button></nav></header>
+<main><h1>ページを編集</h1><div id="status" role="status">読み込み中…</div>
+<div class="grid" id="layout" hidden><aside><small>編集する場所</small><div id="menu"></div><button class="add" id="add">＋ 記事を追加</button></aside>
+<article><label for="field">編集する項目</label><select id="field"></select>
+<div class="bar" id="tools">
+<button data-c="undo">元に戻す</button><button data-c="bold">太字</button><button data-c="underline">下線</button>
+<select aria-label="文字サイズ" id="size"><option value="">大きさ</option><option value="2">小</option><option value="3">標準</option><option value="5">大</option><option value="6">特大</option></select>
+<label>文字色 <input id="color" type="color" value="#185747"></label>
+<button data-c="justifyLeft">左揃え</button><button data-c="justifyCenter">中央揃え</button><button id="url">リンク</button><button data-c="unlink">解除</button><button id="insert">＋ 画像</button><input id="file" hidden type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="本文編集"></div>
+<div id="photo" hidden>画像の幅　<input type="range" min="10" max="100" id="width" aria-label="画像の幅"> <button id="alt">画像の説明</button> <button id="remove">削除</button></div>
+<p><small id="hint">本文をクリックして入力。文字を選択して装飾できます。画像をクリックすると幅を調整できます。</small></p>
+<button id="restore">この項目を元に戻す</button> <button id="deletePost" hidden>記事を削除</button>
+</article></div>
+<footer>下書きはこのブラウザだけに保存されます。共有端末ではご注意ください。<br><a href="./" target="_blank" rel="noopener">公開サイトを開く ↗</a>　<button id="reset">下書きを破棄して再読込</button></footer></main>
+<dialog id="preview"><nav><button id="close">編集に戻る</button><small>表示確認用・コピー機能は停止中</small><button id="mobile">スマホ幅に切替</button></nav><iframe title="公開前の表示（コピー機能は停止中）" sandbox=""></iframe></dialog>
+<dialog id="send"><button style="float:right" id="cancel">閉じる</button><h2>公開の手続き</h2>
+<p>公開すると文章や写真が一般公開され、GitHubの変更履歴にも残ります。個人情報や写真の掲載許可をご確認ください。</p>
+<strong>GitHubにログインして公開</strong>
+<ol><li><button id="download">index.html を保存</button></li><li><a target="_blank" rel="noopener" href="https://github.com/mediacikuta/ikuta-bunsho/upload/main">GitHubのアップロード画面を開く ↗</a></li><li>保存した index.html をそのまま追加し、下の「Commit changes」で確定します。ファイル名に (1) などが付いた場合は index.html に戻してください。</li></ol>
+<details><summary>この画面から直接公開する（上級者向け）</summary>
+<p>このサイトの管理者専用です。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHubで期限の短い専用トークンを作成</a>し、Only select repositories で ikuta-bunsho だけを選び、Contents を Read and write にします。トークンは保存せず、GitHub API にのみ送信します。チャットには貼らないでください。</p>
+<label>GitHubの細かい設定が可能なトークン<input type="password" autocomplete="off" id="key"></label><button class="primary" id="commit">変更を確定して公開</button></details>
+<p id="result" role="status"></p></dialog>
+<script nonce="ikutaEditor">
+'use strict';
+const $=id=>document.getElementById(id), ed=$('editor'), api='https://api.github.com/repos/mediacikuta/ikuta-bunsho/contents/index.html',draft='ikuta-edit-v1';
+for(let id of ['save','view','publish'])$(id).disabled=true;
+let doc,source,groups,group,item,chosen,range,base,dirty=false;
+const msg=t=>$('status').textContent=t;
+const parse=s=>new DOMParser().parseFromString(s,'text/html');
+const html=()=>'<!doctype html>\n'+doc.documentElement.outerHTML;
+function clean(input){
+ const out=document.createDocumentFragment();
+ for(const n of input.childNodes){
+ if(n.nodeType===3){out.append(n.textContent);continue}
+ if(n.nodeType!==1)continue;
+ let t=n.localName;
+ if(!/^(b|i|strong|em|br|u|span|font|div|p|a|img)$/.test(t)){out.append(n.textContent);continue}
+ if(t==='img'&&!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(n.getAttribute('src')||''))continue;
+ let e=document.createElement(t);
+ if(t==='img'){e.src=n.src;e.alt=n.alt;e.style.width=n.style.width||'80%';e.style.maxWidth='100%';e.style.height='auto'}
+ if(t==='a'&&/^https?:\/\//i.test(n.getAttribute('href')||'')){e.href=n.href;e.style.textDecoration='underline'}
+ if(t==='font'){if(n.size&&/^[1-7]$/.test(n.size))e.size=n.size;if(n.color)e.color=n.color}
+ for(let k of ['color','textAlign','fontWeight','fontSize','textDecoration','fontStyle'])e.style[k]=n.style[k];
+ if(!['br','img'].includes(t))e.append(clean(n));out.append(e)
+ }return out
+}
+function collect(){
+ groups=[];
+ function add(title,sel,names,post){
+ let nodes=[...(post||doc).querySelectorAll(sel)];
+ groups.push({title,post,items:nodes.map((node,i)=>({node,label:names[i]||'本文',plain:node.matches('.sample,summary,small,h1,h2,h3')&& !node.matches('h1')}))})
+ }
+ add('トップ','.copy small,.copy h1,.copy p',['地域・アクセス','キャッチコピー','紹介文']);
+ add('文例集','#works>small,#works>h2,#works>.row>.box>h3,#works>.row>.box>p,#works .sample,#works>p',['小見出し','見出し',...[1,2,3].flatMap(n=>[n+'　題名',n+'　説明',n+'　文例本文']),'注釈']);
+ add('書き方のコツ','#flow>small,#flow>h2,#flow summary,#flow p',['小見出し','見出し',...[1,2,3].flatMap(n=>[n+'　質問',n+'　回答'])]);
+ add('教室のご案内','footer h2,footer .row>div:first-child>p,footer summary,footer h3,footer details p',['見出し','案内文','注釈','受講・修理の見出し','受講の題名','受講の説明','修理の題名','修理の説明']);
+ doc.querySelectorAll('.ikuta-post').forEach((p,i)=>add('記事 '+(i+1)+'　'+p.querySelector('h2').textContent.slice(0,18),'h2,.post-body',['記事タイトル','記事本文'],p));
+ $('menu').replaceChildren();groups.forEach(g=>{let b=document.createElement('button');b.textContent=g.title;b.onclick=()=>select(g);$('menu').append(b);g.button=b})
+}
+function select(g,i=0){
+ group=g;for(let x of groups)x.button.classList.toggle('active',g===x);
+ $('field').replaceChildren(...g.items.map((v,j)=>new Option(v.label,j)));$('field').selectedIndex=i;
+ item=g.items[i];base=item.node.innerHTML;range=null;pick(null);ed.replaceChildren(clean(item.node));ed.contentEditable='true';if(item.plain){try{ed.contentEditable='plaintext-only'}catch{}}
+ $('tools').hidden=item.plain;$('deletePost').hidden=!g.post;
+ $('hint').textContent=item.plain?'文字を直接入力できます。ここは文字だけの項目です。':'文字を選択して装飾できます。挿入した画像をクリックすると幅を調整できます。'
+}
+function sync(){
+ if(item.plain)item.node.textContent=ed.innerText;else item.node.replaceChildren(clean(ed));
+ if(group.post&&item.node.matches('h2'))group.button.textContent='記事　'+item.node.textContent.slice(0,18);
+ dirty=true;msg('編集中です。下書き保存でこのブラウザに残せます。')
+}
+function pick(n){chosen?.classList.remove('selected');chosen=n;$('photo').hidden=!n;if(n){n.classList.add('selected');$('width').value=parseInt(n.style.width)||80}}
+$('field').onchange=()=>select(group,+$('field').value);
+ed.oninput=sync;ed.ondrop=e=>e.preventDefault();
+ed.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+ed.onclick=e=>{e.preventDefault();pick(e.target.tagName==='IMG'?e.target:null)};
+document.onselectionchange=()=>{let s=getSelection();if(s.rangeCount&&ed.contains(s.getRangeAt(0).commonAncestorContainer))range=s.getRangeAt(0).cloneRange()};
+function cmd(op,v){ed.focus();if(range&&ed.contains(range.commonAncestorContainer)){let s=getSelection();s.removeAllRanges();s.addRange(range)}
+ document.execCommand(op,false,v);sync()}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cmd(b.dataset.c));
+$('size').onchange=e=>{if(e.target.value)cmd('fontSize',e.target.value);e.target.value=''};
+$('color').onchange=e=>cmd('foreColor',e.target.value);
+$('url').onclick=()=>{let v=prompt('リンク先のURLを入力してください','https://');if(!v)return;try{if(!/^https?:\/\//i.test(v))throw Error();v=new URL(v).href}catch{return alert('https:// などで始まるURLを入力してください')}if(!range||range.collapsed){let a=document.createElement('a');a.href=v;a.textContent=v;cmd('insertHTML',a.outerHTML)}else cmd('createLink',v)};
+$('insert').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ let f=e.target.files[0],target=item;e.target.value='';if(!f)return;
+ try{if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20000000)throw Error();
+ let im=await createImageBitmap(f),c=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(im.width,im.height));
+ c.width=Math.max(1,im.width*scale);c.height=Math.max(1,im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();
+ let src=c.toDataURL('image/webp',.78);if(src.length+new Blob([html()]).size>950000)return alert('画像が大きすぎます。小さい写真を選ぶか、不要な写真を削除してください。');
+ if(target!==item)return;
+ let img=document.createElement('img');img.src=src;img.alt=prompt('画像の説明（例：生田教室の入口）')||'';img.style.width='80%';img.style.maxWidth='100%';img.style.height='auto';
+ cmd('insertHTML',img.outerHTML+'<br>');pick([...ed.querySelectorAll('img')].find(n=>n.src===src))
+ }catch{alert('20MB以下のJPEG・PNG・WebP画像をご利用ください。')}
+};
+$('width').oninput=e=>{chosen.style.width=e.target.value+'%';sync()};
+$('alt').onclick=()=>{chosen.alt=prompt('画像の説明',chosen.alt)??chosen.alt;sync()};
+$('remove').onclick=()=>{chosen.remove();pick(null);sync()};
+$('restore').onclick=()=>{if(confirm('この項目を選んだ時点に戻しますか？')){ed.replaceChildren(clean(parse('<body>'+base).body));pick(null);sync()}};
+$('add').onclick=()=>{
+ let p=doc.createElement('section');p.className='ikuta-post';p.style='border-top:1px solid #ccdcd4;overflow-wrap:anywhere';
+ p.innerHTML='<small>生田の文書室　／　お知らせ</small><h2>新しい記事</h2><div class="post-body"></div><a class="back-top" href="#top">↑ トップに戻る</a>';
+ doc.querySelector('article').after(p);collect();select(groups.find(g=>g.post===p));dirty=true;ed.focus();document.execCommand('selectAll');msg('タイトルを入力し、項目を「記事本文」に切り替えてください。')
+};
+$('deletePost').onclick=()=>{if(confirm('この記事を編集画面から削除しますか？公開するまではサイトに反映されません。')){group.post.remove();collect();select(groups[0]);dirty=true;msg('記事を下書きから外しました。')}};
+$('view').onclick=()=>{let d=parse(html());d.querySelectorAll('script').forEach(n=>n.remove());document.querySelector('iframe').srcdoc=d.documentElement.outerHTML;$('preview').showModal()};
+$('close').onclick=()=>$('preview').close();
+$('mobile').onclick=e=>{let f=document.querySelector('iframe');f.style.maxWidth=f.style.maxWidth?'':'390px';e.target.textContent=f.style.maxWidth?'通常幅に戻す':'スマホ幅に切替'};
+function save(){try{localStorage.setItem(draft,JSON.stringify({source,page:html()}));dirty=false;msg('このブラウザに下書きを保存しました。公開サイトはまだ変わりません。')}catch{msg('保存容量が不足しています。公開画面からファイルを保存してください。')}}
+$('save').onclick=save;
+$('reset').onclick=()=>{if(confirm('このブラウザの下書きを破棄し、最新の内容を読み込みますか？')){dirty=false;localStorage.removeItem(draft);location.reload()}};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+$('publish').onclick=()=>{
+ if(new Blob([html()]).size>980000)return alert('データ量が多いため写真を減らしてください。');
+ if([...doc.querySelectorAll('.ikuta-post')].some(p=>!p.querySelector('h2').textContent.trim()||!p.querySelector('.post-body').innerHTML.trim()))return alert('記事のタイトルと本文を入力してください。');
+ save();$('result').textContent='';$('send').showModal()
+};
+$('cancel').onclick=()=>$('send').close();$('send').onclose=()=>{$('key').value=''};
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html()],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+const bytes=s=>new TextEncoder().encode(s);
+async function hash(s){let b=bytes(s),buf=await new Blob(['blob '+b.length+'\0',b]).arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-1',buf))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('commit').onclick=async()=>{
+ let token=$('key').value.trim();$('key').value='';
+ if(!/^github_pat_[a-zA-Z0-9_]+$/.test(token))return alert('このサイト専用の細かい設定が可能なトークンを入力してください。');
+ let result=$('result'),btn=$('commit');btn.disabled=true;result.textContent='変更を確認中…';
+ try{
+ let headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},res=await fetch(api+'?ref=main',{headers,cache:'no-store',redirect:'error'});
+ if(!res.ok)throw Error('GitHubで認証できません。対象リポジトリと有効期限を確認してください。');
+ let {sha}=await res.json();
+ if(sha!==source)throw Error('公開元が更新されています。上書きを防ぐため中止しました。下書きをファイルに控え、最新版を読み込んでください。');
+ let s=html(),data=bytes(s),raw='';for(let i=0;i<data.length;i+=16384)raw+=String.fromCharCode(...data.subarray(i,i+16384));
+ res=await fetch(api,{method:'PUT',headers,redirect:'error',body:JSON.stringify({sha,branch:'main',message:'日本語編集画面からページを更新',content:btoa(raw)})});
+ if(!res.ok)throw Error('公開できませんでした。書き込み権限や他の更新をご確認ください。');
+ source=(await res.json()).content.sha;localStorage.removeItem(draft);dirty=false;msg('GitHubに保存しました。公開まで数分かかる場合があります。');result.textContent=$('status').textContent
+ }catch(e){result.textContent=e.message}finally{btn.disabled=false}
+};
+async function start(){
+ try{
+ let s;
+ try{let r=await fetch(api+'?ref=main',{cache:'no-store'});if(!r.ok)throw Error();let j=await r.json();s=new TextDecoder().decode(Uint8Array.from(atob(j.content),c=>c.charCodeAt(0)));source=j.sha;if(!s)throw Error()}
+ catch{let r=await fetch('./index.html',{cache:'no-store'});if(!r.ok)throw Error();s=await r.text();source=await hash(s)}
+ let old;try{old=JSON.parse(localStorage.getItem(draft))}catch{}
+ let use=old&&old.source===source&&confirm('保存した下書きを開きますか？');
+ doc=parse(use?old.page:s);collect();select(groups[0],2);$('layout').hidden=false;for(let id of ['save','view','publish'])$(id).disabled=false;
+ msg(use?'下書きを開きました。':old&&old.source!==source?'公開元が更新されたため最新のページを表示しています。':'編集する場所と項目を選び、文章を入力してください。')
+ }catch{msg('ページを読み込めませんでした。通信状況を確認して再読み込みしてください。')}
+}start()
+</script></body></html>
